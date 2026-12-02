@@ -1,0 +1,9 @@
+{
+  "invalidEmployeeName": "XyzRandomName999",
+  "nonExistentEmployeeName": "Budi Santoso Tidak Ada",
+  "messages": {
+    "invalid": "Invalid",
+    "noRecordsFound": "No Records Found",
+    "directoryTitle": "Directory"
+  }
+}

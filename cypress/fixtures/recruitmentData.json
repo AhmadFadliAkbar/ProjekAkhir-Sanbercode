@@ -1,0 +1,26 @@
+{
+  "validCandidate": {
+    "firstName": "Ahmad",
+    "lastName": "Pratama",
+    "email": "ahmad.pratama@example.com",
+    "notes": "Kandidat memenuhi kualifikasi teknis QA"
+  },
+  "invalidEmailCandidate": {
+    "firstName": "Budi",
+    "lastName": "Santoso",
+    "email": "budisantoso@invalid"
+  },
+  "validVacancy": {
+    "name": "QA Automation Engineer 2026"
+  },
+  "invalidVacancy": {
+    "name": "Backend Developer 2026",
+    "invalidManager": "Nama Acak Tidak Valid"
+  },
+  "messages": {
+    "recruitmentTitle": "Recruitment",
+    "required": "Required",
+    "invalidEmailFormat": "Expected format: admin@example.com",
+    "invalid": "Invalid"
+  }
+}

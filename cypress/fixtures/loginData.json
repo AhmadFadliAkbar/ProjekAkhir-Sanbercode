@@ -1,0 +1,35 @@
+{
+  "validUser": {
+    "username": "Admin",
+    "password": "admin123"
+  },
+  "invalidUsername": {
+    "username": "invaliduser123",
+    "password": "admin123"
+  },
+  "invalidPassword": {
+    "username": "Admin",
+    "password": "wrongpassword"
+  },
+  "bothInvalid": {
+    "username": "salahuser",
+    "password": "salahpass"
+  },
+  "upperCasePassword": {
+    "username": "Admin",
+    "password": "ADMIN123"
+  },
+  "lowerCaseUsername": {
+    "username": "admin",
+    "password": "admin123"
+  },
+  "maskedSample": {
+    "password": "secretpassword"
+  },
+  "messages": {
+    "invalidCredentials": "Invalid credentials",
+    "required": "Required",
+    "dashboardTitle": "Dashboard",
+    "resetPasswordTitle": "Reset Password"
+  }
+}
