@@ -18,9 +18,19 @@ describe("OrangeHRM - Recruitment Menu (POM - 8 Test Cases)", () => {
     LoginPage.interceptLoginRequest();
     RecruitmentPage.interceptCandidatesList();
     RecruitmentPage.interceptVacanciesList();
-    LoginPage.visit();
-    LoginPage.login(loginData.validUser.username, loginData.validUser.password);
-    RecruitmentPage.navigateToRecruitment();
+
+    cy.session("orangehrmAdminSession", () => {
+      LoginPage.visit();
+      LoginPage.login(
+        loginData.validUser.username,
+        loginData.validUser.password,
+      );
+      cy.url().should("include", "/web/index.php/dashboard/index");
+    });
+
+    cy.visit(
+      "https://opensource-demo.orangehrmlive.com/web/index.php/recruitment/viewCandidates",
+    );
   });
 
   it("TC-REC-001 - Akses halaman menu Recruitment (tab Candidates) dari sidebar navigasi", () => {
@@ -71,6 +81,7 @@ describe("OrangeHRM - Recruitment Menu (POM - 8 Test Cases)", () => {
       recruitmentData.validCandidate.lastName,
       recruitmentData.validCandidate.email,
     );
+    RecruitmentPage.selectCandidateVacancy(1);
     RecruitmentPage.clickSave();
     RecruitmentPage.verifyCandidateSaved();
     RecruitmentPage.shortlistCurrentCandidate(
@@ -92,7 +103,6 @@ describe("OrangeHRM - Recruitment Menu (POM - 8 Test Cases)", () => {
 
   it("TC-REC-008 - Gagal menyimpan Vacancy baru apabila Hiring Manager tidak dipilih dari autocomplete", () => {
     RecruitmentPage.navigateToVacanciesTab();
-    cy.wait("@getVacancies");
     RecruitmentPage.clickAdd();
     RecruitmentPage.fillVacancyFormWithInvalidManager(
       recruitmentData.invalidVacancy.name,

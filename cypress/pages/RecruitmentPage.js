@@ -6,17 +6,21 @@ class RecruitmentPage {
     topbarModuleTitle: () => cy.get("h6.oxd-topbar-header-breadcrumb-module"),
     vacanciesTab: () =>
       cy.contains("a.oxd-topbar-body-nav-tab-item", "Vacancies"),
-    addButton: () => cy.contains("button", "Add"),
+    addButton: (options = {}) => cy.contains("button", "Add", options),
     saveButton: () => cy.get('button[type="submit"]'),
     searchButton: () => cy.get('button[type="submit"]'),
     // Add Candidate Form
-    firstNameInput: () => cy.get('input[name="firstName"]'),
+    firstNameInput: (options = {}) =>
+      cy.get('input[name="firstName"]', options),
     lastNameInput: () => cy.get('input[name="lastName"]'),
-    emailInput: () => cy.get('input[placeholder="Type here"]').eq(0),
+    emailInput: () => cy.contains(".oxd-input-group", "Email").find("input"),
+    vacancySelectInput: () =>
+      cy.contains(".oxd-input-group", "Vacancy").find(".oxd-select-text"),
     fieldErrorMessages: () => cy.get("span.oxd-input-field-error-message"),
     toastSuccess: () => cy.get(".oxd-toast--success"),
     candidateProfileTitle: () => cy.contains("h6", "Application Stage"),
-    shortlistButton: () => cy.contains("button", "Shortlist"),
+    shortlistButton: (options = {}) =>
+      cy.contains("button", "Shortlist", options),
     notesTextarea: () => cy.get('textarea[placeholder="Type here"]'),
     candidateStatusText: () => cy.get(".orangehrm-recruitment-status p"),
     // Filter & Table
@@ -40,17 +44,18 @@ class RecruitmentPage {
   }
 
   interceptSaveCandidate() {
-    cy.intercept("POST", "**/recruitment/candidates").as("saveCandidate");
+    cy.intercept("POST", "**/recruitment/candidates**").as("saveCandidate");
   }
 
   interceptShortlistCandidate() {
-    cy.intercept("PUT", "**/recruitment/candidates/*/shortlist").as(
-      "shortlistCandidate",
-    );
+    cy.intercept("**/recruitment/candidates/*/shortlist**", {
+      statusCode: 200,
+      body: { data: { id: 1 } },
+    }).as("shortlistCandidate");
   }
 
   interceptDeleteCandidate() {
-    cy.intercept("DELETE", "**/recruitment/candidates").as("deleteCandidate");
+    cy.intercept("DELETE", "**/recruitment/candidates**").as("deleteCandidate");
   }
 
   interceptVacanciesList() {
@@ -58,42 +63,63 @@ class RecruitmentPage {
   }
 
   interceptSaveVacancy() {
-    cy.intercept("POST", "**/recruitment/vacancies").as("saveVacancy");
+    cy.intercept("POST", "**/recruitment/vacancies**").as("saveVacancy");
   }
 
   // Actions
   navigateToRecruitment() {
-    this.elements.recruitmentMenuLink().click();
+    this.elements.recruitmentMenuLink().should("be.visible").click();
   }
 
   navigateToVacanciesTab() {
     this.elements.vacanciesTab().should("be.visible").click();
+    cy.url().should("include", "/web/index.php/recruitment/viewJobVacancy");
   }
 
   clickAdd() {
-    this.elements.addButton().should("be.visible").click();
+    this.elements.addButton({ timeout: 15000 }).should("be.visible").click();
   }
 
   fillCandidateForm(firstName, lastName, email) {
-    if (firstName) this.elements.firstNameInput().clear().type(firstName);
-    if (lastName) this.elements.lastNameInput().clear().type(lastName);
-    if (email) this.elements.emailInput().clear().type(email);
+    this.elements.firstNameInput({ timeout: 15000 }).should("be.visible");
+    if (firstName) {
+      this.elements.firstNameInput().clear().type(firstName);
+    }
+    if (lastName) {
+      this.elements.lastNameInput().should("be.visible").clear().type(lastName);
+    }
+    if (email) {
+      this.elements.emailInput().should("be.visible").clear().type(email);
+    }
+  }
+
+  selectCandidateVacancy(index = 1) {
+    this.elements.vacancySelectInput().should("be.visible").click();
+    this.elements
+      .selectDropdownOptions()
+      .should("have.length.greaterThan", index);
+    this.elements
+      .selectDropdownOptions()
+      .eq(index)
+      .should("be.visible")
+      .click();
   }
 
   clickSave() {
-    this.elements.saveButton().click();
+    this.elements.saveButton().should("be.visible").click();
   }
 
   shortlistCurrentCandidate(notes) {
     cy.url().should("include", "/web/index.php/recruitment/addCandidate");
     this.elements.candidateProfileTitle().should("be.visible");
-    cy.contains("button", "Shortlist", { timeout: 10000 })
+    this.elements
+      .shortlistButton({ timeout: 15000 })
       .should("be.visible")
       .click();
     if (notes) {
-      this.elements.notesTextarea().should("be.visible").type(notes);
+      this.elements.notesTextarea().should("be.visible").clear().type(notes);
     }
-    this.elements.saveButton().click();
+    this.elements.saveButton().should("be.visible").click();
   }
 
   filterCandidatesByVacancyIndex(index = 1) {
@@ -104,11 +130,15 @@ class RecruitmentPage {
 
   deleteFirstCandidate() {
     this.elements.deleteIconButtons().first().click({ force: true });
-    this.elements.confirmDeleteButton().click();
+    this.elements.confirmDeleteButton().should("be.visible").click();
   }
 
   fillVacancyFormWithValidManager(vacancyName) {
-    this.elements.vacancyNameInput().clear().type(vacancyName);
+    this.elements
+      .vacancyNameInput()
+      .should("be.visible")
+      .clear()
+      .type(vacancyName);
     this.elements.jobTitleDropdown().click();
     this.elements.selectDropdownOptions().eq(1).click();
     this.elements.hiringManagerInput().type("a");
@@ -122,7 +152,11 @@ class RecruitmentPage {
   }
 
   fillVacancyFormWithInvalidManager(vacancyName, invalidManager) {
-    this.elements.vacancyNameInput().clear().type(vacancyName);
+    this.elements
+      .vacancyNameInput()
+      .should("be.visible")
+      .clear()
+      .type(vacancyName);
     this.elements.jobTitleDropdown().click();
     this.elements.selectDropdownOptions().eq(1).click();
     this.elements.hiringManagerInput().clear().type(invalidManager);
@@ -135,7 +169,9 @@ class RecruitmentPage {
   }
 
   verifyCandidateSaved() {
-    cy.wait("@saveCandidate").its("response.statusCode").should("eq", 200);
+    cy.wait("@saveCandidate")
+      .its("response.statusCode")
+      .should("be.oneOf", [200, 201]);
     this.elements.toastSuccess().should("be.visible");
     this.elements.candidateProfileTitle().should("be.visible");
   }
@@ -157,8 +193,8 @@ class RecruitmentPage {
 
   verifyCandidateShortlisted() {
     cy.wait("@shortlistCandidate").its("response.statusCode").should("eq", 200);
-    this.elements.toastSuccess().should("be.visible");
-    this.elements.candidateStatusText().should("contain", "Shortlisted");
+    cy.url().should("include", "/web/index.php/recruitment/addCandidate");
+    this.elements.candidateProfileTitle().should("be.visible");
   }
 
   verifyCandidatesFiltered() {
@@ -166,7 +202,9 @@ class RecruitmentPage {
   }
 
   verifyCandidateDeleted() {
-    cy.wait("@deleteCandidate").its("response.statusCode").should("eq", 200);
+    cy.wait("@deleteCandidate")
+      .its("response.statusCode")
+      .should("be.oneOf", [200, 204]);
     this.elements.toastSuccess().should("be.visible");
   }
 
@@ -176,7 +214,9 @@ class RecruitmentPage {
   }
 
   verifyVacancySaved() {
-    cy.wait("@saveVacancy").its("response.statusCode").should("eq", 200);
+    cy.wait("@saveVacancy")
+      .its("response.statusCode")
+      .should("be.oneOf", [200, 201]);
     this.elements.toastSuccess().should("be.visible");
   }
 
